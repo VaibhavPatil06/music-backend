@@ -1,0 +1,44 @@
+version: '3.8'
+services:
+  app:
+    build: .
+    ports:
+      - "${PORT:-4000}:4000"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/decentrawood
+      - REDIS_URL=redis://redis:6379
+      - IPFS_API_URL=http://ipfs:5001
+      - JWT_SECRET=devsecret
+      - JWT_REFRESH_SECRET=devrefresh
+    depends_on:
+      - mongo
+      - redis
+      - ipfs
+    networks:
+      - dw-network
+  mongo:
+    image: mongo:6
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - dw-network
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    networks:
+      - dw-network
+  ipfs:
+    image: ipfs/go-ipfs:latest
+    restart: unless-stopped
+    ports:
+      - "5001:5001"
+      - "8080:8080"
+    networks:
+      - dw-network
+
+networks:
+  dw-network:
+
+volumes:
+  mongo_data:
